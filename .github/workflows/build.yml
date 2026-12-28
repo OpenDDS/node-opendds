@@ -135,6 +135,9 @@ jobs:
           echo "DDS_ROOT=$GITHUB_WORKSPACE/OpenDDS" >> $GITHUB_ENV
           echo "MPC_ROOT=$GITHUB_WORKSPACE/MPC" >> $GITHUB_ENV
           echo "npm_config_devdir=$GITHUB_WORKSPACE/opendds-node-gyp-devdir" >> $GITHUB_ENV
+          if [ '${{ matrix.m.os }}' == 'macos-15' ]; then
+            echo "OPENDDS_RTPS_DISCOVERY_MULTICAST_VIA_LOOPBACK=1" >> $GITHUB_ENV
+          fi
           echo "LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$GITHUB_WORKSPACE/ACE_TAO/ACE/lib:$GITHUB_WORKSPACE/OpenDDS/lib" >> $GITHUB_ENV
           CONFIG_OPTIONS+=" --std=c++14"
           if [ ${{ matrix.m.dds_security }} == 1 ]; then
@@ -214,6 +217,13 @@ jobs:
         shell: bash
         run: |
           sudo chmod o+w /cores
+      # The macOS 15 runner prohibits multicast over en0, so route RTPS discovery over loopback
+      - name: 'Route Multicast Over Loopback (macos)'
+        if: ${{ matrix.m.os == 'macos-15' }}
+        shell: bash
+        run: |
+          sudo route -n add -net 239.255.0.0/16 -interface lo0
+          route -n get 239.255.0.1
       - name: 'Test (ubuntu / macos)'
         if: ${{ matrix.m.os == 'ubuntu-22.04' || matrix.m.os == 'macos-15' }}
         shell: bash

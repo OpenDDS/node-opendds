@@ -84,8 +84,9 @@ if ($secure) {
 }
 
 if ($rtps) {
-  $pub_args .= " -DCPSConfigFile rtps_disc.ini";
-  $sub_args .= " -DCPSConfigFile rtps_disc.ini";
+  my $ini = $ENV{OPENDDS_RTPS_DISCOVERY_MULTICAST_VIA_LOOPBACK} ? "rtps_disc_loopback.ini" : "rtps_disc.ini";
+  $pub_args .= " -DCPSConfigFile $ini";
+  $sub_args .= " -DCPSConfigFile $ini";
 }
 
 $test->process("sub", $sub_exec_name, $sub_args);
